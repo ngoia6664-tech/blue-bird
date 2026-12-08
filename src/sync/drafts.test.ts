@@ -59,6 +59,13 @@ describe('decideOnOpen', () => {
     expect(decideOnOpen(pending, 2)).toBe('draft')
   })
 
+  it('is not a conflict when the server already has the same text', () => {
+    expect(decideOnOpen(pending, 5, pending.json)).toBe('server')
+    expect(decideOnOpen(pending, 5, 'other')).toBe('conflict')
+    // A stale offline cache that happens to match must not discard the unsent draft.
+    expect(decideOnOpen(pending, pending.baseRev - 1, pending.json)).toBe('draft')
+  })
+
   it('reports a conflict when the server moved on', () => {
     expect(decideOnOpen(pending, 5)).toBe('conflict')
     expect(decideOnOpen({ ...pending, conflict: true }, 4)).toBe('conflict')

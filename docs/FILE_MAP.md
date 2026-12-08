@@ -14,9 +14,12 @@
 | `config.ts` | Hằng số: tên app, thời gian tự lưu, giới hạn kích thước |
 | `types.ts` | Kiểu dữ liệu: Work, Chapter, ChapterContent, Version, BibleItem |
 | `format.ts` | Đếm từ tiếng Việt, ước tính trang, định dạng ngày/số |
+| `dashboard.ts` | Chọn tình tiết cho danh sách tích, mốc thời gian ngắn của Tổng quan |
+| `theme.ts` | Giấy sáng / giấy đêm |
 | **src/auth/** `AuthProvider.tsx` | Đăng nhập Google, kiểm tra quyền |
 | **src/components/** | |
-| `AppLayout.tsx` | Topbar, điều hướng, thanh "có bản cập nhật" |
+| `AppLayout.tsx` | Đầu trang sổ tay (tiêu đề, tab), thanh "có bản cập nhật", màn đăng nhập |
+| `Checklist.tsx` | Danh sách tình tiết có ô tích (Tổng quan, Tổng đề cương) |
 | `Menu.tsx` | Menu ba chấm |
 | `Modal.tsx` | Hộp thoại (`<dialog>`) và hàm `download()` |
 | `Cover.tsx` | Ảnh bìa, nén ảnh |
@@ -40,6 +43,8 @@
 | `FindBar.tsx` | Thanh Ctrl+F / Ctrl+H |
 | `GlobalSearch.tsx` | Tìm/thay toàn tác phẩm, báo cáo, hoàn tác |
 | `VersionPanel.tsx` | Lịch sử phiên bản, bản chính thức |
+| `script.ts` | Truyện chat: đọc/sửa một dòng thoại trong tài liệu Tiptap (đoạn bắt đầu bằng "**Tên:**" in đậm; còn lại là lời dẫn) |
+| `ScriptView.tsx` | Truyện chat: soạn dạng bong bóng (chỉ gửi transaction vào editor của chương) và chế độ đọc |
 | **src/search/** | |
 | `find.ts` | Thuật toán tìm (gom theo cụm ký tự, NFC/NFD, hoa/thường, nguyên từ), lọc chương theo số |
 | `doc.ts` | Tìm/thay trên tài liệu ProseMirror, kể cả ngoài editor |
@@ -51,13 +56,14 @@
 | `backup.ts` | Tạo/đọc/khôi phục ZIP (`manifest.json`, `schemaVersion`) |
 | `BackupSection.tsx` | Thẻ sao lưu trong Cài đặt |
 | **src/pages/** | |
-| `Library.tsx` | Thư viện |
+| `Dashboard.tsx` | Tổng quan (`/`): giấy nhớ, viết tiếp, tình tiết, tiến độ, canon; không tải nội dung chương |
+| `Library.tsx` | Thư viện, hai kho: Tiểu thuyết và Truyện chat (`Work.format === 'chat'`) |
 | `WorkForm.tsx` | Tạo/sửa tác phẩm |
 | `Writer.tsx` | Màn Viết: danh sách chương, bảng thông tin, chế độ tập trung |
 | `Reader.tsx` | Đọc thử |
-| `Bible.tsx` | Sổ tay truyện |
+| `Bible.tsx` | Sổ tay truyện, gồm Đề cương cốt truyện (doc `bible/outline`, kind `thread`, `canon` + `place`/`note` cũ) |
 | `Settings.tsx` | Tài khoản, đồng bộ, sao lưu |
-| **src/styles/** | `tokens.css` (màu, font, khoảng cách), `app.css` |
+| **src/styles/** | `tokens.css` (màu, font của giao diện "Sổ tay"), `app.css` |
 | **Test** | |
 | `src/**/*.test.ts` | Unit test (`npm test`) |
 | `tests/` | Security Rules, đồng bộ, sao lưu (`npm run test:emu`) |

@@ -97,7 +97,7 @@ export function Writer() {
     return (
       <div className="page empty">
         <p>Hãy chọn một tác phẩm trong Thư viện để bắt đầu viết.</p>
-        <Link to="/" className="btn primary">Mở Thư viện</Link>
+        <Link to="/library" className="btn primary">Mở Thư viện</Link>
       </div>
     )
   }
@@ -107,10 +107,14 @@ export function Writer() {
     return (
       <div className="page empty">
         <p>{work ? 'Tác phẩm này đang ở thùng rác.' : 'Không tìm thấy tác phẩm.'}</p>
-        <Link to="/" className="btn">Về Thư viện</Link>
+        <Link to="/library" className="btn">Về Thư viện</Link>
       </div>
     )
   }
+
+  const chat = work.format === 'chat'
+  const unit = chat ? 'cảnh' : 'chương'
+  const Unit = chat ? 'Cảnh' : 'Chương'
 
   const go = (c: Chapter) => {
     navigate(`/write/${workId}/${c.id}`)
@@ -119,10 +123,10 @@ export function Writer() {
 
   async function addChapter(after?: Chapter) {
     const next = after && live[live.indexOf(after) + 1]
-    let label = `Chương ${live.length + 1}`
+    let label = `${Unit} ${live.length + 1}`
     let order = (live[live.length - 1]?.order ?? 0) + 1
     if (after) {
-      const n = prompt('Số/nhãn của chương chèn thêm (ví dụ 7.5, Ngoại truyện):', `${after.label}.5`)
+      const n = prompt(`Số/nhãn của ${unit} chèn thêm (ví dụ 7.5, Ngoại truyện):`, `${after.label}.5`)
       if (!n?.trim()) return
       label = n.trim()
       // shortcut: fractional order; precision lasts ~50 inserts between the same two chapters.
@@ -176,6 +180,7 @@ export function Writer() {
       {sidebarOpen && (
         <ChapterSidebar
           title={work.title}
+          unit={unit}
           live={live}
           trashed={trashed}
           currentId={chapterId}
@@ -204,6 +209,7 @@ export function Writer() {
           key={`${chapter.id}:${paneNonce}`}
           workId={workId}
           chapter={chapter}
+          chat={chat}
           prev={live[index - 1]}
           next={live[index + 1]}
           find={find}
@@ -223,9 +229,9 @@ export function Writer() {
           <div className="page empty">
             {live.length === 0 ? (
               <>
-                <p>Tác phẩm chưa có chương nào.</p>
+                <p>Tác phẩm chưa có {unit} nào.</p>
                 <div className="row center">
-                  <button className="btn primary" onClick={() => addChapter().catch(fail)}><Plus size={18} /> Thêm chương đầu tiên</button>
+                  <button className="btn primary" onClick={() => addChapter().catch(fail)}><Plus size={18} /> Thêm {unit} đầu tiên</button>
                   <button className="btn" onClick={() => setDialog('import')}><Upload size={18} /> Nhập chương từ file</button>
                 </div>
               </>
@@ -234,7 +240,7 @@ export function Writer() {
             ) : (
               <p className="muted">Đang mở chương…</p>
             )}
-            {!sidebarOpen && live.length > 0 && <button className="btn" onClick={() => setSidebarOpen(true)}><ListTree size={18} /> Danh sách chương</button>}
+            {!sidebarOpen && live.length > 0 && <button className="btn" onClick={() => setSidebarOpen(true)}><ListTree size={18} /> Danh sách {unit}</button>}
           </div>
         </div>
       )}
@@ -267,6 +273,7 @@ export function Writer() {
           chapter={chapter}
           live={live}
           onHistory={() => setPanel('history')}
+          unit={unit}
           onExport={() => setDialog('export-all')}
           onClose={() => setPanel(null)}
         />
@@ -275,6 +282,7 @@ export function Writer() {
       {dialog === 'import' && (
         <ImportDialog
           mode="chapter"
+          format={work.format}
           workId={workId}
           chapters={live}
           current={chapter}
@@ -303,6 +311,7 @@ export function Writer() {
 
 interface SidebarProps {
   title: string
+  unit: string
   live: Chapter[]
   trashed: Chapter[]
   currentId?: string
@@ -360,18 +369,18 @@ function ChapterSidebar(p: SidebarProps) {
     : null
 
   return (
-    <aside className="sidebar" aria-label="Danh sách chương">
+    <aside className="sidebar" aria-label={`Danh sách ${p.unit}`}>
       <div className="panel-head">
         <h2 className="work-name" title={p.title}>{p.title}</h2>
         <button className="icon-btn" onClick={p.onClose} aria-label="Thu gọn danh sách chương" title="Thu gọn danh sách chương"><X size={18} /></button>
       </div>
       <div className="row nowrap">
-        <button className="btn primary grow" onClick={p.onAdd}><Plus size={18} /> Thêm chương</button>
+        <button className="btn primary grow" onClick={p.onAdd}><Plus size={18} /> Thêm {p.unit}</button>
         <button className="btn" onClick={p.onImport} aria-label="Nhập chương từ file" title="Nhập chương từ file"><Upload size={18} /></button>
       </div>
       <label className="search">
         <Search size={16} aria-hidden="true" />
-        <input type="search" placeholder="Tìm số hoặc tên chương" aria-label="Tìm chương" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" placeholder={`Tìm số hoặc tên ${p.unit}`} aria-label={`Tìm ${p.unit}`} value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
       <select aria-label="Lọc theo trạng thái chương" value={status} onChange={(e) => setStatus(e.target.value as ChapterStatus | '')}>
         <option value="">Mọi trạng thái ({p.live.length})</option>
@@ -418,9 +427,9 @@ function ChapterSidebar(p: SidebarProps) {
   )
 }
 
-const KIND_LABEL: Record<string, string> = { character: 'Nhân vật', event: 'Sự kiện', place: 'Địa điểm', note: 'Ghi chú', thread: 'Tình tiết' }
+const KIND_LABEL: Record<string, string> = { character: 'Nhân vật', event: 'Sự kiện', place: 'Địa điểm', note: 'Ghi chú', thread: 'Tình tiết', canon: 'Canon' }
 
-function InfoPanel(p: { workId: string; chapter: Chapter; live: Chapter[]; onHistory: () => void; onExport: () => void; onClose: () => void }) {
+function InfoPanel(p: { workId: string; unit: string; chapter: Chapter; live: Chapter[]; onHistory: () => void; onExport: () => void; onClose: () => void }) {
   const { chapter } = p
   const [note, setNote] = useState(chapter.note)
   const noteRef = useRef(note)
@@ -428,7 +437,7 @@ function InfoPanel(p: { workId: string; chapter: Chapter; live: Chapter[]; onHis
   const saveNote = () => noteRef.current !== chapter.note && updateChapter(p.workId, chapter.id, { note: noteRef.current }).catch(fail)
   useEffect(() => () => void saveNote(), []) // switching chapter without blurring the note
   const { data: bible } = useBible(p.workId)
-  const entries = (bible ?? []).filter((b) => !b.deletedAt && b.kind !== 'style')
+  const entries = (bible ?? []).filter((b) => !b.deletedAt && b.kind !== 'style' && b.kind !== 'outline')
   const linked = entries.filter((b) => b.links?.chapters?.includes(chapter.id))
   const unlinked = entries.filter((b) => !linked.includes(b)).sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name, 'vi'))
   const setLink = (b: BibleItem, on: boolean) =>
@@ -439,9 +448,9 @@ function InfoPanel(p: { workId: string; chapter: Chapter; live: Chapter[]; onHis
   const count = (s: ChapterStatus) => p.live.filter((c) => c.status === s).length
 
   return (
-    <aside className="side-panel" aria-label="Thông tin chương">
+    <aside className="side-panel" aria-label={`Thông tin ${p.unit}`}>
       <div className="panel-head">
-        <h2>Thông tin chương</h2>
+        <h2>Thông tin {p.unit}</h2>
         <button className="icon-btn" onClick={p.onClose} aria-label="Thu gọn bảng thông tin" title="Thu gọn bảng thông tin"><X size={18} /></button>
       </div>
       <dl className="stats">
@@ -478,7 +487,7 @@ function InfoPanel(p: { workId: string; chapter: Chapter; live: Chapter[]; onHis
             ))}
           </ul>
         ) : (
-          <p className="muted small">Chưa liên kết nhân vật, sự kiện, địa điểm hay ghi chú nào.</p>
+          <p className="muted small">Chưa liên kết nhân vật, tình tiết hay canon nào.</p>
         )}
         {unlinked.length > 0 ? (
           <label className="search">
@@ -496,7 +505,7 @@ function InfoPanel(p: { workId: string; chapter: Chapter; live: Chapter[]; onHis
       <section className="info-section" aria-labelledby="work-stats-h">
         <h3 id="work-stats-h">Tác phẩm</h3>
         <dl className="stats">
-          <dt>Số chương</dt><dd>{formatNumber(p.live.length)}</dd>
+          <dt>Số {p.unit}</dt><dd>{formatNumber(p.live.length)}</dd>
           <dt>Tổng số từ</dt><dd>{formatNumber(words)}</dd>
           <dt>Trang ước tính</dt><dd>{formatNumber(estimatePages(words))}</dd>
           <dt>Hoàn chỉnh</dt><dd>{count('final')}</dd>

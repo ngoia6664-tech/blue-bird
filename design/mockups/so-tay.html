@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novel Studio · mẫu "Sổ tay"</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Be+Vietnam+Pro:wght@400;600&family=Literata:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fdfdfb;--grid:#dfe7f2;--margin:#f0b4b4;--card:#fff;--ink:#1d2433;--head:#1e2f6f;--muted:#6b7285;
+  --blue:#1e3a8a;--orange:#f59e0b;--red:#9f1d1d;--line:#d9dee8;--shadow:#252c3d;
+  --yellow:#fff2a1;--pink:#ffd3dd;--sky:#cfe5ff;--mint:#d5f3d3;--cream:#fffbe8;--note-ink:#1d2433;
+  --hand:'Patrick Hand',cursive;--ui:'Be Vietnam Pro',sans-serif;--read:'Literata',serif;
+}
+[data-theme=dark]{
+  --paper:#131a2b;--grid:#1f2a42;--margin:#6d3a46;--card:#1a2338;--ink:#e8ecf6;--head:#b9c8ff;--muted:#98a2bb;
+  --blue:#4c6ad0;--red:#ff9b9b;--line:#2c3752;--shadow:#05080f;--cream:#232c44;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 var(--ui);color:var(--ink);background:var(--paper) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px;min-height:100vh;transition:background-color .35s,color .35s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px}
+body::after{content:"";position:fixed;top:0;bottom:0;left:max(14px,calc(50% - 560px));width:2px;background:var(--margin);pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:1040px;margin:auto;padding:22px 20px 60px 36px}
+h1,h2,h3,.hand{font-family:var(--hand);font-weight:400;color:var(--head)}
+h1{font-size:40px;line-height:1.1}h2{font-size:23px;margin-bottom:10px}h3{font-size:19px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.muted{color:var(--muted)}.small{font-size:12px}
+
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.title{position:relative;display:inline-block}
+.title svg{position:absolute;left:0;bottom:-9px;width:62%;height:10px}
+.title path{fill:none;stroke:var(--orange);stroke-width:3;stroke-linecap:round;stroke-dasharray:400;animation:draw .9s .2s ease-out both}
+@keyframes draw{from{stroke-dashoffset:400}}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+.tab,.btn{font-family:var(--hand);font-size:16px;background:var(--card);border:1.5px solid var(--head);border-radius:3px;padding:3px 13px;transition:transform .18s,box-shadow .18s,background .2s}
+.tab:hover,.btn:hover{transform:translate(-1px,-2px);box-shadow:2px 3px 0 var(--shadow)}
+.tab:active,.btn:active{transform:none;box-shadow:none}
+.tab[aria-current],.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.screen{display:none}.screen.on{display:block}
+.screen.on .in{animation:in .5s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes in{from{opacity:0;translate:0 14px}}
+
+.card{background:var(--card);border:1.5px solid var(--head);border-radius:4px;box-shadow:3px 4px 0 var(--shadow);padding:16px 18px}
+.note{position:relative;color:var(--note-ink);padding:16px 12px 10px;box-shadow:0 3px 10px #0002;rotate:var(--r,-1deg);transition:rotate .35s cubic-bezier(.3,1.6,.5,1),translate .35s,box-shadow .35s}
+.note:hover{rotate:0deg;translate:0 -4px;box-shadow:0 10px 18px #0003}
+.note::before,.taped::before{content:"";position:absolute;top:-9px;left:50%;translate:-50% 0;rotate:-3deg;width:52px;height:17px;background:#cbb89099}
+.note b{display:block;font:400 38px/1.1 var(--hand)}
+.note>span{font-family:var(--hand);font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-bottom:18px;align-items:start}
+.taped{position:relative;background:var(--cream);padding:18px;box-shadow:0 4px 14px #0002;rotate:.8deg}
+
+.row{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;padding:9px 6px;border-bottom:1.5px dashed var(--line);background:none;border-width:0 0 1.5px;text-align:left;width:100%;transition:background .2s,padding .2s}
+button.row:hover{background:var(--cream);padding-left:12px}
+.row .when{font-family:var(--hand);font-size:18px}
+.row strong{font-weight:600;display:block}
+.state{font-family:var(--hand);font-size:16px;color:var(--muted)}.state.now{color:#b45309}.state.done{color:#15803d}
+
+.todo label{display:flex;gap:10px;align-items:center;padding:7px 0;cursor:pointer}
+.todo input{appearance:none;width:17px;height:17px;border:1.5px solid var(--muted);border-radius:3px;background:var(--card);flex:none;display:grid;place-content:center}
+.todo input:checked{background:var(--blue);border-color:var(--blue);animation:pop .3s}
+.todo input:checked::after{content:"✓";color:#fff;font-size:13px}
+.todo span{background:linear-gradient(currentColor,currentColor) 0 55%/0 1.5px no-repeat;transition:background-size .35s,color .35s}
+.todo input:checked+span{background-size:100% 1.5px;color:var(--muted)}
+@keyframes pop{50%{scale:1.3}}
+
+.bar{display:grid;grid-template-columns:130px 1fr 40px;gap:10px;align-items:center;margin:9px 0}
+.bar i{height:11px;border:1.5px solid var(--head);border-radius:9px;overflow:hidden}
+.bar i::after{content:"";display:block;height:100%;width:var(--v);background:var(--orange);transform-origin:left;animation:fill 1s .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fill{from{scale:0 1}}
+
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;margin-top:16px}
+.book{text-align:left;transition:rotate .3s,translate .3s}
+.book:hover{rotate:-1deg;translate:0 -5px}
+.cover{height:96px;border:1.5px solid var(--head);margin-bottom:10px;display:grid;place-content:center;font:26px var(--hand);color:#1d2433;background:var(--c)}
+
+.split{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
+.list button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-bottom:1.5px dashed var(--line);transition:padding .2s}
+.list button:hover{padding-left:14px}
+.list button.on{background:var(--yellow);color:#1d2433}
+.page{min-height:420px;padding:26px 34px 26px 54px;background:var(--card) repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);position:relative}
+.page::before{content:"";position:absolute;left:38px;top:0;bottom:0;width:1.5px;background:var(--margin)}
+.prose{font:16px/32px var(--read);outline:none}
+.prose p{text-indent:1.5em}
+.stamp{font:17px var(--hand);color:#15803d;border:2px solid;border-radius:6px;padding:0 10px;rotate:-5deg;display:inline-block}
+.stamp.show{animation:stamp .4s cubic-bezier(.2,1.8,.4,1)}
+@keyframes stamp{from{scale:1.8;opacity:0}}
+
+.chat{display:flex;flex-direction:column;gap:12px;min-height:280px}
+.line{display:flex;gap:9px;align-items:flex-start;max-width:78%}
+.line.right{align-self:flex-end;flex-direction:row-reverse}
+.line.new{animation:bubble .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes bubble{from{scale:.7;opacity:0}}
+.face{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--head);display:grid;place-content:center;font:19px var(--hand);color:#1d2433;flex:none}
+.say{border:1.5px solid var(--head);border-radius:14px;padding:5px 13px;background:var(--card);box-shadow:2px 3px 0 var(--shadow)}
+.say b{display:block;font:400 15px var(--hand);color:var(--head)}
+.narr{align-self:center;background:var(--cream);font:italic 14px var(--read);padding:6px 18px;box-shadow:0 2px 6px #0002;rotate:-.6deg;max-width:85%;text-align:center}
+.composer{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;border-top:1.5px dashed var(--line);padding-top:12px}
+.composer input,.composer select{border:1.5px solid var(--head);border-radius:3px;background:var(--card);padding:5px 9px}
+.composer input{flex:1;min-width:160px}
+
+.sub{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.pane{display:none}.pane.on{display:block;animation:in .4s ease both}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+.pins .note::before{width:12px;height:12px;border-radius:50%;background:#d64545;top:-5px;rotate:0deg;box-shadow:0 2px 3px #0004}
+.web{width:100%;max-width:620px;display:block;margin:auto}
+.web line{stroke:var(--head);stroke-width:1.5;stroke-dasharray:300;animation:draw 1.2s ease both}
+.web circle{stroke:var(--head);stroke-width:1.5}
+.web text{font:17px var(--hand);fill:var(--ink);text-anchor:middle}
+.web .name{fill:#1d2433}
+
+@media (max-width:760px){
+  .wrap{padding:16px 12px 50px 28px}
+  body::after{left:14px}
+  h1{font-size:31px}
+  .stats{grid-template-columns:1fr 1fr}
+  .cols,.split{grid-template-columns:1fr}
+  .page{padding:18px 14px 18px 30px}.page::before{left:18px}
+  .bar{grid-template-columns:96px 1fr 36px}
+  .line{max-width:94%}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <p class="small muted">Thứ Ba, 08/12/2026 · <span>dữ liệu mẫu</span></p>
+    <h1 class="title"><span id="title">Sổ tay truyện của bạn</span><svg viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path d="M3 6 Q80 1 150 5 T297 4"/></svg></h1>
+  </div>
+  <nav aria-label="Điều hướng chính">
+    <button class="tab" data-go="home" aria-current="page">Tổng quan</button>
+    <button class="tab" data-go="shelf">Thư viện</button>
+    <button class="tab" data-go="write">Viết</button>
+    <button class="tab" data-go="chat">Truyện chat</button>
+    <button class="tab" data-go="bible">Sổ tay</button>
+    <button class="tab" id="theme" aria-label="Đổi giấy sáng / tối">☾</button>
+  </nav>
+</header>
+
+<main>
+<section class="screen on" id="home">
+  <div class="stats">
+    <div class="note in" style="--r:-1.6deg;--i:0;background:var(--yellow)"><span>Tác phẩm</span><b data-count="4">0</b><span class="small">3 tiểu thuyết · 1 truyện chat</span></div>
+    <div class="note in" style="--r:1deg;--i:1;background:var(--pink)"><span>Tình tiết chờ viết</span><b data-count="7">0</b><span class="small">2 đang viết dở</span></div>
+    <div class="note in" style="--r:-.8deg;--i:2;background:var(--sky)"><span>Từ đã viết</span><b data-count="48230">0</b><span class="small">tuần này +3.120</span></div>
+    <div class="note in" style="--r:1.4deg;--i:3;background:var(--mint)"><span>Chương hoàn chỉnh</span><b>12/19</b><span class="small">còn 7 chương</span></div>
+  </div>
+  <div class="cols">
+    <div class="card in" style="--i:4">
+      <h2>Viết tiếp</h2>
+      <button class="row" data-go="write"><span class="when">21:40</span><span><strong>Mưa tháng Mười · Chương 5</strong><span class="small muted">Tiểu thuyết · 1.840 từ</span></span><span class="state now">đang viết</span></button>
+      <button class="row" data-go="chat"><span class="when">20:05</span><span><strong>Nhắn nhầm số · Cảnh 3</strong><span class="small muted">Truyện chat · 26 lời thoại</span></span><span class="state now">đang viết</span></button>
+      <button class="row" data-go="write"><span class="when">Hôm qua</span><span><strong>Mưa tháng Mười · Chương 4</strong><span class="small muted">Tiểu thuyết · 2.410 từ</span></span><span class="state done">xong ✓</span></button>
+      <button class="row" data-go="write"><span class="when">Thứ Bảy</span><span><strong>Thành phố ngủ muộn · Chương 1</strong><span class="small muted">Tiểu thuyết · 960 từ</span></span><span class="state">bản nháp</span></button>
+    </div>
+    <div class="taped todo in" style="--i:5">
+      <h2>Tình tiết cần viết</h2>
+      <label><input type="checkbox" checked><span>Lan gặp lại Minh ở bến xe</span></label>
+      <label><input type="checkbox"><span>Lá thư chưa gửi bị phát hiện</span></label>
+      <label><input type="checkbox"><span>Minh nói dối về công việc</span></label>
+      <label><input type="checkbox"><span>Bà ngoại kể chuyện cơn bão</span></label>
+      <label><input type="checkbox"><span>Đêm mất điện, hai người nói thật</span></label>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="card in" style="--i:6">
+      <h2>Tiến độ đề cương</h2>
+      <div class="bar"><span>Mưa tháng Mười</span><i style="--v:72%"></i><span>72%</span></div>
+      <div class="bar"><span>Nhắn nhầm số</span><i style="--v:45%"></i><span>45%</span></div>
+      <div class="bar"><span>Thành phố ngủ muộn</span><i style="--v:12%"></i><span>12%</span></div>
+      <div class="bar"><span>Hạt giống mùa đông</span><i style="--v:0%"></i><span>0%</span></div>
+    </div>
+    <div class="card in" style="--i:7">
+      <h2 style="color:var(--red)">Canon, đừng viết trái</h2>
+      <p><b>Lan</b> mất mẹ năm 10 tuổi, không bao giờ gọi ai là "mẹ".</p>
+      <p style="margin-top:8px"><b>Minh</b> thuận tay trái, sợ tiếng còi tàu.</p>
+      <p class="muted small" style="margin-top:10px">→ Xem đủ 14 điều trong Sổ tay</p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="shelf">
+  <div class="sub"><button class="btn primary" data-store="novel">Tiểu thuyết</button><button class="btn" data-store="chat">Truyện chat</button><button class="btn" style="margin-left:auto">＋ Tạo mới</button></div>
+  <div class="shelf" data-shelf="novel">
+    <button class="card book in" style="--i:0" data-go="write"><div class="cover" style="--c:var(--sky)">Mưa</div><h3>Mưa tháng Mười</h3><p class="small muted">5 chương · 11.200 từ</p></button>
+    <button class="card book in" style="--i:1" data-go="write"><div class="cover" style="--c:var(--pink)">Phố</div><h3>Thành phố ngủ muộn</h3><p class="small muted">1 chương · 960 từ</p></button>
+    <button class="card book in" style="--i:2" data-go="write"><div class="cover" style="--c:var(--mint)">Hạt</div><h3>Hạt giống mùa đông</h3><p class="small muted">chưa viết</p></button>
+  </div>
+  <div class="shelf" data-shelf="chat" hidden>
+    <button class="card book in" data-go="chat"><div class="cover" style="--c:var(--yellow)">💬</div><h3>Nhắn nhầm số</h3><p class="small muted">3 cảnh · 4.100 từ</p></button>
+  </div>
+</section>
+
+<section class="screen" id="write">
+  <div class="split">
+    <aside class="card list in">
+      <h3>Mưa tháng Mười</h3>
+      <button>Chương 1 · Bến xe</button><button>Chương 2 · Căn gác</button><button>Chương 3 · Lá thư</button><button>Chương 4 · Mất điện</button><button class="on">Chương 5 · Trở về</button>
+      <button class="muted">＋ Thêm chương</button>
+    </aside>
+    <div class="card page in" style="--i:1">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Chương 5 · Trở về</h2><span class="stamp" id="saved">Đã lưu ✓</span></div>
+      <div class="prose" contenteditable="true" role="textbox" aria-label="Nội dung chương">
+        <p>Trời mưa từ lúc xe vừa qua cầu. Lan áp trán vào ô kính, đếm những mái tôn loang nước chạy ngược về phía sau.</p>
+        <p>Bến xe vẫn thế, chỉ có cây bàng trước cổng là cao hơn trong trí nhớ. Cô đứng dưới hiên, không biết nên gọi cho ai trước.</p>
+        <p>Bấm vào đây và gõ thử.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="chat">
+  <div class="split">
+    <aside class="card list in"><h3>Nhắn nhầm số</h3><button>Cảnh 1 · Tin đầu tiên</button><button>Cảnh 2 · Ảnh con mèo</button><button class="on">Cảnh 3 · Gặp mặt</button><button class="muted">＋ Thêm cảnh</button></aside>
+    <div class="card in" style="--i:1">
+      <h2>Cảnh 3 · Gặp mặt</h2>
+      <div class="chat" id="lines" aria-live="polite">
+        <div class="narr">Mười một giờ đêm. Điện thoại của Lan sáng lên.</div>
+        <div class="line"><span class="face" style="background:var(--sky)">M</span><div class="say"><b>Minh</b>Bạn còn thức không?</div></div>
+        <div class="line right"><span class="face" style="background:var(--pink)">L</span><div class="say"><b>Lan</b>Còn. Mà bạn lại nhắn nhầm số đấy.</div></div>
+        <div class="line"><span class="face" style="background:var(--sky)">M</span><div class="say"><b>Minh</b>Lần này thì không nhầm.</div></div>
+        <div class="narr">Lan đọc đi đọc lại ba lần.</div>
+      </div>
+      <form class="composer" id="composer">
+        <select aria-label="Người nói" id="who"><option>Lan</option><option>Minh</option><option value="">Lời dẫn</option></select>
+        <input id="text" aria-label="Lời thoại" placeholder="Gõ lời thoại rồi Enter…" autocomplete="off">
+        <button class="btn primary">Thêm</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="bible">
+  <div class="sub">
+    <button class="btn primary" data-pane="outline">Đề cương cốt truyện</button><button class="btn" data-pane="people">Nhân vật</button><button class="btn" data-pane="links">Quan hệ</button><button class="btn" data-pane="style">Văn phong</button>
+  </div>
+  <div class="pane on" id="outline">
+    <div class="cols">
+      <div class="card page" style="min-height:0"><h2>Tổng đề cương</h2><p class="prose">Lan trở về quê sau tám năm. Một tin nhắn nhầm số đưa cô gặp lại Minh. Cả hai cùng giấu một lá thư, cho đến đêm cơn bão cắt điện cả thị trấn.</p></div>
+      <div class="taped todo"><h2>Tình tiết cần viết</h2><label><input type="checkbox" checked><span>Gặp lại ở bến xe</span></label><label><input type="checkbox"><span>Lá thư bị phát hiện</span></label><label><input type="checkbox"><span>Đêm mất điện</span></label></div>
+    </div>
+    <h2>Canon chính thức</h2>
+    <div class="pins">
+      <div class="note" style="--r:-1deg;background:var(--yellow)">Lan mất mẹ năm 10 tuổi.</div>
+      <div class="note" style="--r:1.2deg;background:var(--sky)">Minh thuận tay trái.</div>
+      <div class="note" style="--r:-.4deg;background:var(--mint)">Thị trấn không có ga tàu, chỉ có bến xe.</div>
+    </div>
+  </div>
+  <div class="pane" id="people">
+    <div class="pins">
+      <div class="note" style="background:var(--pink)"><b>Lan</b><span>Nhân vật chính · 24 tuổi</span><p class="small">Ít nói, hay đếm đồ vật khi lo.</p></div>
+      <div class="note" style="--r:1.2deg;background:var(--sky)"><b>Minh</b><span>Bạn thuở nhỏ · 25 tuổi</span><p class="small">Nói đùa để né chuyện thật.</p></div>
+      <div class="note" style="--r:-.5deg;background:var(--mint)"><b>Bà Tư</b><span>Bà ngoại · 71 tuổi</span><p class="small">Nhớ mọi cơn bão theo năm.</p></div>
+    </div>
+  </div>
+  <div class="pane" id="links">
+    <div class="card"><svg class="web" viewBox="0 0 600 320" role="img" aria-label="Lan và Minh là bạn thuở nhỏ, Bà Tư là bà của Lan">
+      <line x1="170" y1="90" x2="440" y2="110"/><line x1="170" y1="90" x2="290" y2="250"/>
+      <circle cx="170" cy="90" r="42" fill="var(--pink)"/><circle cx="440" cy="110" r="42" fill="var(--sky)"/><circle cx="290" cy="250" r="42" fill="var(--mint)"/>
+      <text class="name" x="170" y="96">Lan</text><text class="name" x="440" y="116">Minh</text><text class="name" x="290" y="256">Bà Tư</text>
+      <text x="305" y="84">bạn thuở nhỏ</text><text x="195" y="180">bà ngoại</text>
+    </svg></div>
+  </div>
+  <div class="pane" id="style"><div class="card page"><h2>Quy tắc văn phong</h2><div class="prose"><p>Ngôi thứ ba, bám theo Lan.</p><p>Câu ngắn trong hội thoại, không giải thích cảm xúc thay nhân vật.</p></div></div></div>
+</section>
+</main>
+</div>
+<script>
+const $ = (s, el = document) => el.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)]
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function count() {
+  $$('[data-count]').forEach((el) => {
+    const to = +el.dataset.count, start = performance.now()
+    const step = (t) => {
+      const p = still ? 1 : Math.min((t - start) / 900, 1)
+      el.textContent = Math.round(to * (1 - (1 - p) ** 3)).toLocaleString('vi-VN')
+      if (p < 1) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  })
+}
+function go(id) {
+  $$('.screen').forEach((s) => s.classList.toggle('on', s.id === id))
+  $$('nav [data-go]').forEach((t) => t.dataset.go === id ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'))
+  if (id === 'home') count()
+  scrollTo(0, 0)
+}
+$$('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go))
+$$('[data-pane]').forEach((b) => b.onclick = () => {
+  $$('[data-pane]').forEach((x) => x.classList.toggle('primary', x === b))
+  $$('.pane').forEach((p) => p.classList.toggle('on', p.id === b.dataset.pane))
+})
+$$('[data-store]').forEach((b) => b.onclick = () => {
+  $$('[data-store]').forEach((x) => x.classList.toggle('primary', x === b))
+  $$('[data-shelf]').forEach((s) => s.hidden = s.dataset.shelf !== b.dataset.store)
+})
+$('#theme').onclick = () => {
+  const root = document.documentElement
+  const flip = () => root.dataset.theme = root.dataset.theme === 'dark' ? '' : 'dark'
+  document.startViewTransition && !still ? document.startViewTransition(flip) : flip()
+}
+let timer
+$('.prose[contenteditable]').oninput = () => {
+  const s = $('#saved')
+  s.textContent = 'Đang gõ…'; s.classList.remove('show')
+  clearTimeout(timer)
+  timer = setTimeout(() => { s.textContent = 'Đã lưu ✓'; s.classList.add('show') }, 900)
+}
+$('#composer').onsubmit = (e) => {
+  e.preventDefault()
+  const text = $('#text').value.trim(), who = $('#who').value
+  if (!text) return
+  const el = document.createElement('div')
+  if (!who) { el.className = 'narr line-new'; el.textContent = text }
+  else {
+    el.className = 'line new' + (who === 'Lan' ? ' right' : '')
+    el.innerHTML = '<span class="face"></span><div class="say"><b></b><span></span></div>'
+    el.firstChild.textContent = who[0]
+    el.firstChild.style.background = who === 'Lan' ? 'var(--pink)' : 'var(--sky)'
+    $('b', el).textContent = who
+    $('.say span', el).textContent = text
+  }
+  $('#lines').append(el)
+  $('#text').value = ''
+  el.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' })
+}
+count()
+</script>
+</body>
+</html>

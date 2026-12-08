@@ -7,6 +7,7 @@ import { useChapters, useWork } from '../data/hooks'
 import { contentDoc } from '../data/refs'
 import { chapterHeading, jsonToTxt } from '../doc/convert'
 import { extensions, parseJson } from '../editor/extensions'
+import { ScriptReader } from '../editor/ScriptView'
 import { countWords, estimatePages, formatNumber } from '../format'
 import { getDraft } from '../sync/engine'
 import type { ChapterContent } from '../types'
@@ -92,9 +93,12 @@ export function Reader() {
     if (editor && content && content !== 'error') editor.commands.setContent(parseJson(content.json), { emitUpdate: false })
   }, [editor, content])
 
-  if (!workId) return <p className="page">Hãy mở một tác phẩm trong <Link to="/">Thư viện</Link>.</p>
+  if (!workId) return <p className="page">Hãy mở một tác phẩm trong <Link to="/library">Thư viện</Link>.</p>
   if (!work || !chapters) return <p className="page muted">Đang tải…</p>
 
+  const chat = work.format === 'chat'
+  const unit = chat ? 'cảnh' : 'chương'
+  const Unit = chat ? 'Cảnh' : 'Chương'
   const prev = live[index - 1]
   const next = live[index + 1]
   const words = content && content !== 'error' ? countWords(jsonToTxt(content.json)) : chapter?.wordCount ?? 0
@@ -104,9 +108,9 @@ export function Reader() {
     '--reader-width': WIDTH[prefs.width],
   } as CSSProperties
   const nav = (
-    <nav className="reader-nav" aria-label="Chuyển chương">
-      {prev ? <Link className="btn small" to={`/read/${workId}/${prev.id}`}><ChevronLeft size={16} /> Chương trước</Link> : <span />}
-      {next ? <Link className="btn small" to={`/read/${workId}/${next.id}`}>Chương sau <ChevronRight size={16} /></Link> : <span />}
+    <nav className="reader-nav" aria-label={`Chuyển ${unit}`}>
+      {prev ? <Link className="btn small" to={`/read/${workId}/${prev.id}`}><ChevronLeft size={16} /> {Unit} trước</Link> : <span />}
+      {next ? <Link className="btn small" to={`/read/${workId}/${next.id}`}>{Unit} sau <ChevronRight size={16} /></Link> : <span />}
     </nav>
   )
 
@@ -115,11 +119,11 @@ export function Reader() {
       <header className="reader-bar">
         <Link className="icon-btn" to={`/write/${workId}${chapter ? `/${chapter.id}` : ''}`} aria-label="Trở lại chỉnh sửa" title="Trở lại chỉnh sửa"><PenLine size={18} /></Link>
         <div className="chapter-switch">
-          {prev ? <Link className="icon-btn" to={`/read/${workId}/${prev.id}`} aria-label="Chương trước" title="Chương trước"><ChevronLeft size={18} /></Link> : <span className="icon-btn" aria-disabled="true"><ChevronLeft size={18} /></span>}
+          {prev ? <Link className="icon-btn" to={`/read/${workId}/${prev.id}`} aria-label={`${Unit} trước`} title={`${Unit} trước`}><ChevronLeft size={18} /></Link> : <span className="icon-btn" aria-disabled="true"><ChevronLeft size={18} /></span>}
           <span className="chapter-count" aria-live="polite">{index + 1}<small>/{live.length}</small></span>
-          {next ? <Link className="icon-btn" to={`/read/${workId}/${next.id}`} aria-label="Chương sau" title="Chương sau"><ChevronRight size={18} /></Link> : <span className="icon-btn" aria-disabled="true"><ChevronRight size={18} /></span>}
+          {next ? <Link className="icon-btn" to={`/read/${workId}/${next.id}`} aria-label={`${Unit} sau`} title={`${Unit} sau`}><ChevronRight size={18} /></Link> : <span className="icon-btn" aria-disabled="true"><ChevronRight size={18} /></span>}
         </div>
-        <select aria-label="Chọn chương" value={chapterId ?? ''} onChange={(e) => navigate(`/read/${workId}/${e.target.value}`)}>
+        <select aria-label={`Chọn ${unit}`} value={chapterId ?? ''} onChange={(e) => navigate(`/read/${workId}/${e.target.value}`)}>
           {live.map((c) => <option key={c.id} value={c.id}>{chapterHeading(c)}</option>)}
         </select>
         <span className="spacer" />
@@ -155,14 +159,16 @@ export function Reader() {
           {chapter ? (
             <>
               <h1 className="reader-title">{chapter.label}{chapter.title && <small>{chapter.title}</small>}</h1>
-              <p className="reader-meta">{formatNumber(words)} từ · ~{estimatePages(words)} trang (ước tính) · chương {index + 1}/{live.length}</p>
+              <p className="reader-meta">{formatNumber(words)} từ · ~{estimatePages(words)} trang (ước tính) · {unit} {index + 1}/{live.length}</p>
               {content && content !== 'error' && content.local && <p className="notice small">Đang hiển thị bản trên máy này (chưa đồng bộ lên cloud).</p>}
               {content === 'error' && <p className="error" role="alert">Chưa tải được nội dung chương (có thể đang ngoại tuyến).</p>}
               {content === null && <p className="muted">Đang tải…</p>}
-              <EditorContent editor={editor} hidden={!content || content === 'error'} />
+              {chat
+                ? content && content !== 'error' && <ScriptReader json={content.json} workId={workId} />
+                : <EditorContent editor={editor} hidden={!content || content === 'error'} />}
             </>
           ) : (
-            <p className="muted">Tác phẩm chưa có chương nào.</p>
+            <p className="muted">Tác phẩm chưa có {unit} nào.</p>
           )}
         </div>
         {chapter && nav}

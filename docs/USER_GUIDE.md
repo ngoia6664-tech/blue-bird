@@ -2,6 +2,16 @@
 
 Dành cho người viết. Tên nút trong tài liệu này đúng như trên màn hình.
 
+## 0. Tổng quan (màn hình đầu)
+
+Thanh trên cùng có các tab **Tổng quan · Thư viện · Viết · Sổ tay · Cài đặt** và nút đổi giấy sáng/tối.
+
+- 4 tờ giấy nhớ: số tác phẩm, tình tiết chưa viết (và số đang viết dở), tổng số từ, số chương/cảnh hoàn chỉnh (cần mạng để đếm).
+- **Viết tiếp**: chương mở gần nhất của 4 tác phẩm mới dùng.
+- **Tình tiết cần viết**: tích ô = **Đã viết**, bỏ tích = **Chưa viết** (ghi thẳng vào Sổ tay).
+- **Tiến độ đề cương**: tỷ lệ tình tiết đã viết của từng tác phẩm.
+- **Canon, đừng viết trái**: vài điều đã chốt của tác phẩm mở gần nhất.
+
 ## 1. Thư viện
 
 - **Tạo tác phẩm**: nhập tên, thể loại, ảnh bìa… rồi bấm **Lưu**.
@@ -98,14 +108,15 @@ Vào **Cài đặt → Sao lưu**.
 
 ## 8. Sổ tay truyện
 
-Mở mục **Sổ tay truyện** trên thanh điều hướng. Mỗi tác phẩm có sổ riêng, gồm 6 tab:
+Mở tab **Sổ tay** trên thanh điều hướng. Mỗi tác phẩm có sổ riêng, gồm 4 tab:
 
-- **Nhân vật**: hồ sơ, bí danh, quan hệ với nhân vật khác.
-- **Dòng thời gian**.
-- **Địa điểm**.
-- **Ghi chú**.
+- **Nhân vật**: hồ sơ, ảnh, bí danh, quan hệ với nhân vật khác.
+- **Quan hệ nhân vật**: sơ đồ quan hệ.
+- **Đề cương cốt truyện**. Nút **Nhập từ file** (.docx, .txt, .md) đưa file vào Tổng đề cương (thêm vào cuối hoặc thay), hoặc vào Tình tiết / Canon (mỗi dòng một mục, được xem trước và bỏ chọn). Gồm ba phần:
+  - **Tổng đề cương**: một văn bản dài cho toàn bộ cốt truyện, tự lưu khi gõ. Chỉ nên sửa trên một máy tại một thời điểm (máy lưu sau cùng sẽ đè).
+  - **Tình tiết cần viết**: danh sách có thứ tự (nút mũi tên để đổi chỗ khi sắp xếp **Theo thứ tự**), trạng thái **Chưa viết / Đang viết / Đã viết**, gắn chương liên quan. Tình tiết đang mở trước đây nằm ở đây.
+  - **Canon chính thức**: những điều đã chốt, không được viết trái. Địa điểm và ghi chú cũ cũng nằm ở đây, giữ nguyên mọi ô.
 - **Quy tắc văn phong**: ngôi kể, xưng hô, quy tắc hội thoại…, có nút sao chép.
-- **Tình tiết đang mở**.
 
 Mỗi mục có thể gắn với chương liên quan. Bảng **Thông tin chương** trong màn Viết sẽ hiện các mục đã gắn.
 
@@ -113,7 +124,15 @@ Mỗi mục có thể gắn với chương liên quan. Bảng **Thông tin chư�
 
 **Đọc thử** mở chế độ đọc. Bạn chỉnh được cỡ chữ, giãn dòng, font, độ rộng và nền sáng/tối. App nhớ chương bạn đọc gần nhất.
 
-## 10. Điện thoại và cài app
+## 10. Truyện chat (kịch bản thoại)
+
+- Trong Thư viện chọn tab **Truyện chat**, rồi **Tạo truyện chat**. Mỗi chương gọi là một **Cảnh**.
+- Bấm tên nhân vật (hoặc **Lời dẫn**) ở cuối cảnh để thêm một dòng. Ô **Nhân vật mới…** thêm ngay một nhân vật vào Sổ tay. Ảnh nhân vật lấy từ Sổ tay.
+- Gõ xong bấm **Enter** để thêm dòng cùng người nói (Shift+Enter: xuống dòng trong cùng ô). Đổi người nói ở ô phía trên mỗi dòng; nút **⋮** để chuyển lên/xuống, chèn hoặc xóa dòng.
+- Lưu, đồng bộ, lịch sử phiên bản, tìm/thay, xuất và sao lưu giống hệt tiểu thuyết. **Đọc thử** hiện dạng bong bóng chat.
+- Khi nhập file `.md`, dòng `**Tên:** lời thoại` là lời thoại, các dòng khác là lời dẫn. Tiêu đề, danh sách, trích dẫn từ file được giữ nguyên (di chuyển, xóa được, nhưng không sửa chữ trực tiếp).
+
+## 11. Điện thoại và cài app
 
 - Mở trang bằng Chrome hoặc Safari và đăng nhập cùng tài khoản; dữ liệu sẽ đồng bộ với máy tính.
 - Cài như ứng dụng:

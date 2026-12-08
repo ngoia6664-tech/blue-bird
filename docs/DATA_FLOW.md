@@ -8,7 +8,7 @@ users/{uid}/
     chapters/{chapterId}            nhãn, tên, thứ tự, trạng thái, ghi chú, canonVersionId
       versions/{versionId}          snapshot nội dung (auto, manual, pre-restore, pre-replace, pre-import, canon…)
     contents/{chapterId}            json + text + rev (số phiên bản tăng dần)
-    bible/{itemId}                  mục Sổ tay; bible/style = quy tắc văn phong
+    bible/{itemId}                  mục Sổ tay; bible/style = quy tắc văn phong, bible/outline = tổng đề cương
   covers/{workId}                   ảnh bìa đã nén
 ```
 

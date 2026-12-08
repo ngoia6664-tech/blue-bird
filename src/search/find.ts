@@ -77,7 +77,7 @@ const labelNumber = (label: string) => /(\d+(?:[.,]\d+)?)/.exec(label)?.[1]?.rep
 export function filterChapters<T extends { label: string; title: string }>(list: T[], q: string): T[] {
   const needle = foldName(q)
   if (!needle) return list
-  const num = /^(?:chương|chapter|ch\.?)?\s*(\d+(?:[.,]\d+)?)$/.exec(needle)?.[1]?.replace(',', '.')
+  const num = /^(?:chương|cảnh|chapter|ch\.?)?\s*(\d+(?:[.,]\d+)?)$/.exec(needle)?.[1]?.replace(',', '.')
   const exact = num ? list.filter((c) => labelNumber(c.label) === num) : []
   return [...exact, ...list.filter((c) => !exact.includes(c) && foldName(`${c.label} ${c.title}`).includes(needle))]
 }

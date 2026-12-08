@@ -1,0 +1,17 @@
+{
+  "name": "novel-studio-mcp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test lib.test.ts",
+    "build": "bun build server.ts --compile --env=VITE_FIREBASE_* --env-file=../.env.local --outfile dist/novel-studio-mcp.exe",
+    "test:emu": "cd .. && firebase emulators:exec --only auth,firestore --project demo-novel-studio \"cd mcp && npx bun test emu.test.ts\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "bun": "^1.4.5"
+  }
+}

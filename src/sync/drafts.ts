@@ -39,8 +39,10 @@ export function finalizeDraft(old: Draft | undefined, pushedSavedAt: number, new
 }
 
 /** What to show when a chapter opens, given the stored draft and the server's rev. */
-export function decideOnOpen(draft: Draft | undefined, serverRev: number): 'server' | 'draft' | 'conflict' {
-  if (!draft || draft.synced) return 'server'
+export function decideOnOpen(draft: Draft | undefined, serverRev: number, serverJson?: string): 'server' | 'draft' | 'conflict' {
+  // Same text on the server: a push landed just before the app closed, so there is nothing to resolve.
+  // Not when the server rev is older than the draft's: that is a stale offline cache, and the draft must still be sent.
+  if (!draft || draft.synced || (draft.json === serverJson && serverRev >= draft.baseRev)) return 'server'
   // serverRev < baseRev only happens with a stale offline cache: the draft is newer.
   if (draft.conflict || serverRev > draft.baseRev) return 'conflict'
   return 'draft'

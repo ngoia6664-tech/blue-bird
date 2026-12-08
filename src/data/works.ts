@@ -3,7 +3,7 @@ import { db } from '../firebase'
 import type { Work } from '../types'
 import { bibleCol, chaptersCol, commit, contentDoc, coverDoc, versionsCol, workDoc, worksCol } from './refs'
 
-export type WorkInput = Pick<Work, 'title' | 'aliases' | 'genre' | 'tags' | 'status' | 'description' | 'privateNote'>
+export type WorkInput = Pick<Work, 'title' | 'format' | 'aliases' | 'genre' | 'tags' | 'status' | 'description' | 'privateNote'>
 
 /** `cover`: data URL to set, null to remove, undefined to leave unchanged. */
 export async function saveWork(workId: string | null, input: WorkInput, cover: string | null | undefined) {

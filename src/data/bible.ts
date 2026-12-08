@@ -21,6 +21,24 @@ export async function createBibleItem(workId: string, kind: BibleKind, name: str
   return ref.id
 }
 
+/** Many plot points or canon entries at once, after `order`. */
+export async function addBibleItems(workId: string, kind: 'thread' | 'canon', list: { name: string; detail: string }[], order: number) {
+  const now = Date.now()
+  // A Firestore batch holds at most 500 writes.
+  for (let i = 0; i < list.length; i += 450) {
+    const batch = writeBatch(db)
+    list.slice(i, i + 450).forEach(({ name, detail }, j) => {
+      const item: Omit<BibleItem, 'id'> = {
+        kind, name, fields: detail ? { [kind === 'canon' ? 'body' : 'description']: detail } : {},
+        status: kind === 'thread' ? 'open' : '', order: order + i + j + 1, tags: [], links: emptyLinks(), relations: [],
+        createdAt: now, updatedAt: now, deletedAt: null,
+      }
+      batch.set(doc(bibleCol(workId)), item)
+    })
+    await commit(batch)
+  }
+}
+
 export type BiblePatch = Partial<Omit<BibleItem, 'id' | 'kind' | 'createdAt'>>
 
 export function updateBibleItem(workId: string, id: string, patch: BiblePatch) {
@@ -36,13 +54,15 @@ export function updateBibleField(workId: string, id: string, key: string, value:
   return commit(batch)
 }
 
-/** Style rules live in one fixed entry, created on first edit. */
+/** Style rules and the story outline live in one fixed entry each, created on first edit. */
 export const STYLE_ID = 'style'
-export function saveStyleField(workId: string, exists: boolean, key: string, value: string) {
-  if (exists) return updateBibleField(workId, STYLE_ID, key, value)
+export const OUTLINE_ID = 'outline'
+const FIXED_NAME = { style: 'Quy tắc văn phong', outline: 'Tổng đề cương' }
+export function saveFixedField(workId: string, id: 'style' | 'outline', exists: boolean, key: string, value: string) {
+  if (exists) return updateBibleField(workId, id, key, value)
   const batch = writeBatch(db)
   const now = Date.now()
   // merge: a second field saved before the first one shows up must not erase it.
-  batch.set(doc(bibleCol(workId), STYLE_ID), { kind: 'style', name: 'Quy tắc văn phong', fields: { [key]: value }, status: '', order: 0, tags: [], links: emptyLinks(), relations: [], createdAt: now, updatedAt: now, deletedAt: null }, { merge: true })
+  batch.set(doc(bibleCol(workId), id), { kind: id, name: FIXED_NAME[id], fields: { [key]: value }, status: '', order: 0, tags: [], links: emptyLinks(), relations: [], createdAt: now, updatedAt: now, deletedAt: null }, { merge: true })
   return commit(batch)
 }

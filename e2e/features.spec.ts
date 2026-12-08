@@ -438,3 +438,130 @@ test('phone: find button, chapter drawer and Story Bible list/detail @mobile', a
   await page.getByRole('button', { name: 'Danh sách' }).click()
   await expect(page.getByRole('button', { name: /^Yuji/ })).toBeVisible()
 })
+
+/** Writes an entry of a kind the app no longer creates, as older versions did (emulator admin access). */
+async function seedLegacyPlace(page: Page, workId: string) {
+  const root = 'http://127.0.0.1:8080/v1/projects/demo-novel-studio/databases/(default)/documents/users'
+  const headers = { Authorization: 'Bearer owner' }
+  const users = (await (await page.request.get(`${root}?showMissing=true&pageSize=300`, { headers })).json()).documents as { name: string }[]
+  for (const u of users) {
+    const work = `${root}/${u.name.split('/').pop()}/works/${workId}`
+    if (!(await page.request.get(work, { headers })).ok()) continue
+    const str = (stringValue: string) => ({ stringValue })
+    const list = { arrayValue: {} }
+    const res = await page.request.patch(`${work}/bible/old-place`, {
+      headers,
+      data: { fields: {
+        kind: str('place'), name: str('Hồ Gươm'), status: str(''), order: { integerValue: '1' }, tags: list, relations: list,
+        fields: { mapValue: { fields: { features: str('Có tháp Rùa') } } },
+        links: { mapValue: { fields: { characters: list, places: list, events: list, chapters: list } } },
+        createdAt: { integerValue: '1' }, updatedAt: { integerValue: '1' }, deletedAt: { nullValue: null },
+      } },
+    })
+    expect(res.ok()).toBe(true)
+    return
+  }
+  throw new Error('work not found')
+}
+
+test('Story outline: whole plot, ordered plot points with status, and canon that includes old places', async ({ page }) => {
+  await signIn(page)
+  await createWork(page, `Đề cương ${Date.now()}`)
+  const workId = new URL(page.url()).pathname.split('/')[2]
+  await seedLegacyPlace(page, workId)
+  await page.getByRole('link', { name: 'Sổ tay truyện', exact: true }).click()
+
+  await page.getByRole('tab', { name: 'Đề cương cốt truyện' }).first().click()
+  const outline = page.getByLabel(/^Tổng đề cương:/)
+  await outline.fill('Mở đầu: Lan gặp Duy. Kết: chia tay.')
+  await page.waitForTimeout(1500) // saved while typing, without leaving the box
+  await page.reload()
+  await expect(outline).toHaveValue('Mở đầu: Lan gặp Duy. Kết: chia tay.')
+
+  await page.getByRole('tab', { name: /Tình tiết cần viết/ }).click()
+  await addEntry(page, 'tình tiết', 'Gặp nhau')
+  await addEntry(page, 'tình tiết', 'Cãi nhau')
+  await expect(page.locator('.bible-items .chapter-label')).toHaveText(['Gặp nhau', 'Cãi nhau'])
+  await page.getByRole('button', { name: 'Chuyển Cãi nhau lên' }).click()
+  await expect(page.locator('.bible-items .chapter-label')).toHaveText(['Cãi nhau', 'Gặp nhau'])
+  await expect(page.getByLabel('Trạng thái')).toHaveValue('open')
+  await page.getByLabel('Trạng thái').selectOption({ label: 'Đang viết' })
+  await expect(page.locator('.bible-items li', { hasText: 'Cãi nhau' })).toContainText('Đang viết')
+
+  await page.getByRole('tab', { name: /Canon chính thức/ }).click()
+  await addEntry(page, 'canon', 'Lan không biết bơi')
+  await expect(page.locator('.bible-items .chapter-label')).toHaveText(['Hồ Gươm', 'Lan không biết bơi'])
+  // A link to an old entry opens it with all its fields.
+  await page.goto(`/bible/${workId}?item=old-place`)
+  await expect(page.getByRole('tab', { name: /Canon chính thức/ })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByLabel('Đặc điểm')).toHaveValue('Có tháp Rùa')
+
+  // Import from file: appended to the long text, and one entry per line elsewhere.
+  const upload = async (part: string, text: string) => {
+    await page.getByRole('button', { name: 'Nhập từ file' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByLabel('Nhập vào').selectOption(part)
+    await dialog.locator('input[type=file]').setInputFiles({ name: 'de-cuong.txt', mimeType: 'text/plain', buffer: Buffer.from(text) })
+    return dialog
+  }
+  let dialog = await upload('thread', '- Tình tiết từ file\n- Tình tiết thứ hai')
+  await dialog.getByRole('button', { name: 'Thêm 2 mục' }).click()
+  await expect(page.getByRole('button', { name: /^Tình tiết từ file/ }).first()).toBeVisible()
+  dialog = await upload('outline', 'Chương cuối: đoàn tụ.')
+  await dialog.getByRole('button', { name: 'Nhập vào đề cương' }).click()
+  await expect(page.getByLabel(/^Tổng đề cương:/)).toHaveValue(/Chương cuối: đoàn tụ\./)
+})
+
+test('chat story: speaker bubbles saved through the normal chapter, readable in reading mode @mobile', async ({ page }) => {
+  await signIn(page)
+  page.on('dialog', (d) => d.accept())
+  const title = `Kịch ${Date.now()}`
+  await page.getByRole('tab', { name: 'Truyện chat' }).click()
+  await page.getByRole('link', { name: /Tạo truyện chat/ }).first().click()
+  await page.getByLabel('Tên tác phẩm *').fill(title)
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await page.getByRole('button', { name: /Thêm cảnh đầu tiên/ }).click()
+
+  await page.getByLabel('Tên nhân vật mới').fill('Lan')
+  await page.getByRole('button', { name: 'Thêm nhân vật mới' }).click()
+  const line = (n: number) => page.getByRole('textbox', { name: `Dòng ${n}`, exact: true })
+  await expect(line(1)).toBeFocused()
+  await page.keyboard.type('Chào cậu.')
+  // Typing in the middle keeps the cursor there.
+  for (let i = 0; i < 'cậu.'.length; i++) await page.keyboard.press('ArrowLeft')
+  await page.keyboard.type('các ')
+  await expect(line(1)).toHaveValue('Chào các cậu.')
+  await page.keyboard.press('Enter')
+  await expect(line(2)).toBeFocused()
+  await page.getByLabel('Người nói dòng 2').selectOption({ label: 'Lời dẫn' })
+  await line(2).fill('Trời tối: đèn bật.')
+  await synced(page)
+  await page.reload()
+  await expect(line(1)).toHaveValue('Chào các cậu.')
+  await expect(page.getByLabel('Người nói dòng 1')).toHaveValue('Lan')
+  await expect(page.getByLabel('Người nói dòng 2')).toHaveValue('')
+  await expect(line(2)).toHaveValue('Trời tối: đèn bật.')
+
+  await page.getByRole('button', { name: 'Thao tác cho dòng 2' }).click()
+  await page.getByRole('menuitem', { name: 'Chuyển lên' }).click()
+  await expect(line(1)).toHaveValue('Trời tối: đèn bật.')
+  await page.getByRole('button', { name: 'Thao tác cho dòng 1' }).click()
+  await page.getByRole('menuitem', { name: 'Xóa dòng' }).click()
+  await expect(line(2)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Hoàn tác (Ctrl+Z)' }).click()
+  await expect(line(2)).toHaveValue('Chào các cậu.')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await synced(page)
+
+  await page.goto(page.url().replace('/write/', '/read/'))
+  await expect(page.locator('.script-line.narration')).toHaveText('Trời tối: đèn bật.')
+  await expect(page.locator('.script-line.dialogue')).toContainText('Lan')
+  await expect(page.locator('.script-line.dialogue')).toContainText('Chào các cậu.')
+  await expect(page.locator('[contenteditable=true], textarea')).toHaveCount(0)
+
+  await page.goto('/library')
+  await expect(page.getByRole('heading', { name: 'Tất cả tác phẩm' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: title })).toHaveCount(0) // not among the novels
+  await page.getByRole('tab', { name: 'Truyện chat' }).click()
+  await expect(page.getByRole('heading', { name: title })).toBeVisible()
+})

@@ -1,12 +1,11 @@
 import { test, expect } from '@playwright/test'
+import { signIn } from './helpers'
 
 test('QA duplicate reorder trash restore chapter and persist metadata', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('dialog', d => d.accept())
-  await page.goto('/')
-  await page.waitForFunction(() => '__signInForTest' in window)
-  await page.evaluate(() => (window as any).__signInForTest('ngoia6664@gmail.com'))
+  await signIn(page)
   await page.getByRole('link', { name: 'Tạo tác phẩm', exact: true }).first().click()
   await page.getByLabel('Tên tác phẩm *').fill(`QA chapters ${Date.now()}`)
   await page.getByRole('button', { name: 'Lưu', exact: true }).click()
@@ -40,9 +39,7 @@ test('QA duplicate reorder trash restore chapter and persist metadata', async ({
 })
 
 test('QA immediate reload retains text before autosave debounce', async ({ page }) => {
-  await page.goto('/')
-  await page.waitForFunction(() => '__signInForTest' in window)
-  await page.evaluate(() => (window as any).__signInForTest('ngoia6664@gmail.com'))
+  await signIn(page)
   await page.getByRole('link', { name: 'Tạo tác phẩm', exact: true }).first().click()
   await page.getByLabel('Tên tác phẩm *').fill(`QA quick reload ${Date.now()}`)
   await page.getByRole('button', { name: 'Lưu', exact: true }).click()

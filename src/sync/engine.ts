@@ -83,6 +83,12 @@ export async function recoverEmergency(workId: string, chapterId: string) {
   clearEmergency(workId, chapterId)
 }
 
+/** The server already holds this draft's text at `rev`; record it so the next edit builds on that rev. */
+export async function markSynced(d: Draft, rev: number) {
+  await update<Draft | undefined>(key(d.workId, d.chapterId), (old) => finalizeDraft(old, d.savedAt, rev), store)
+  await refreshPending()
+}
+
 /** User resolved a conflict by keeping this device's text on top of the server's `serverRev`. */
 export async function keepDraftOver(workId: string, chapterId: string, serverRev: number) {
   await update<Draft | undefined>(key(workId, chapterId), (d) => d && { ...d, baseRev: serverRev, conflict: false }, store)

@@ -1,127 +1,59 @@
-/* Design tokens. Change the look of the whole app here; components only use these variables. */
+/* "Sổ tay" design tokens: grid paper by day, night paper by dark mode.
+   Change the look of the whole app here; components only use these variables. */
 :root {
-  /* Night sky: deep navy, starlight blue, a sky-blue glow. */
-  color-scheme: dark;
-  --color-bg: #070d1c;
-  --color-surface: #0f1830;
-  --color-surface-2: #16213d;
-  --color-surface-glass: rgb(15 24 48 / 0.72);
-  --color-border: #223159;
-  --color-border-strong: #34497d;
-  --color-text: #e6ecfa;
-  --color-text-muted: #97a6c6;
-  --color-accent: #7aa2ff;
-  --color-accent-2: #3b82f6;
-  --color-accent-contrast: #ffffff;
-  --color-accent-soft: #182b58;
-  --color-glow: #38bdf8;
-  --color-glow-soft: #0f2f4a;
-  --color-warn-soft: #3a2c12;
-  --color-danger: #ff7a7a;
-  --color-warn: #f2b84b;
-  --color-success: #4ade80;
-  --color-focus: #8fb4ff;
-  --color-hover: rgb(255 255 255 / 0.05);
-  /* Space-separated RGB of the hover/click effects, so rules can set their own alpha. */
-  --fx-rgb: 122 162 255;
-  /* Soft light that follows the pointer across the background. */
-  --spot: rgb(122 162 255 / 0.2);
+  color-scheme: light;
+  --paper: #fdfdfb;
+  --grid: #dfe7f2;
+  --margin: #f0b4b4;
+  --card: #fff;
+  --cream: #fffbe8;
+  --ink: #1d2433;
+  --head: #1e2f6f;
+  --muted: #5f667a;
+  --line: #d9dee8;
+  --shadow: #252c3d;
+  --blue: #1e3a8a;
+  --link: #1e3a8a;
+  --orange: #f59e0b;
+  --focus: #b45309;
+  --warn: #92500a;
+  --ok: #146c34;
+  --red: #9f1d1d;
+  --danger-bg: #9f1d1d;
 
-  --gradient-accent: linear-gradient(135deg, #2a56e0 0%, #3b82f6 100%);
-  --gradient-ambient:
-    radial-gradient(60rem 40rem at 100% -10%, rgb(59 130 246 / 0.3), transparent 60%),
-    radial-gradient(50rem 36rem at -10% 110%, rgb(56 189 248 / 0.18), transparent 60%),
-    radial-gradient(40rem 30rem at 50% 120%, rgb(99 102 241 / 0.22), transparent 70%);
-  /* Six star layers, each with its own tile size so the repeats never line up into a visible grid. */
-  --stars-size: 290px 290px, 370px 370px, 430px 430px, 510px 510px, 610px 610px, 730px 730px;
-  --stars:
-    radial-gradient(1px 1px at 20px 30px, rgb(255 255 255 / 0.7), transparent),
-    radial-gradient(1px 1px at 140px 90px, rgb(255 255 255 / 0.5), transparent),
-    radial-gradient(1.5px 1.5px at 90px 160px, rgb(186 222 255 / 0.8), transparent),
-    radial-gradient(1px 1px at 230px 210px, rgb(255 255 255 / 0.45), transparent),
-    radial-gradient(1px 1px at 60px 260px, rgb(186 222 255 / 0.4), transparent),
-    radial-gradient(1.5px 1.5px at 180px 20px, rgb(255 255 255 / 0.55), transparent);
+  /* Sticky-note pastels stay the same on night paper, always with dark ink. */
+  --yellow: #fff2a1;
+  --pink: #ffd3dd;
+  --sky: #cfe5ff;
+  --mint: #d5f3d3;
+  --note-ink: #1d2433;
+  --note-muted: #454c5e;
 
+  --font-hand: 'Patrick Hand', 'Be Vietnam Pro', cursive;
   --font-ui: 'Be Vietnam Pro', system-ui, 'Segoe UI', Roboto, sans-serif;
   /* Literata ships with the app: full Vietnamese glyphs (Georgia lacks stacked marks like ố, ộ). */
   --font-prose: 'Literata Variable', 'Times New Roman', serif;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.75rem;
-  --prose-size: 1.125rem;
-  --prose-line: 1.85;
-  --prose-width: 40rem;
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
-
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.08), 0 2px 6px rgb(0 0 0 / 0.08);
-  --shadow-2: 0 12px 32px -10px rgb(0 0 0 / 0.35), 0 4px 12px -4px rgb(0 0 0 / 0.15);
-  --shadow-glow: 0 6px 20px -5px rgb(var(--fx-rgb) / 0.55);
-  --shadow-paper: 0 1px 3px rgb(0 0 0 / 0.08), 0 16px 44px -18px rgb(0 0 0 / 0.28);
-
-  --topbar-h: 56px;
-  --sidebar-w: 280px;
-  --panel-w: 300px;
-  --duration: 200ms;
-  --duration-slow: 380ms;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ruled: 32px;
+  --offset: 3px 4px 0 var(--shadow);
 }
 
-/* Light theme: emerald botanical green on soft morning paper. Chosen in the top bar, stored per device. */
-:root[data-theme='light'] {
-  color-scheme: light;
-  --color-bg: #f2f8f5;
-  --color-surface: #ffffff;
-  --color-surface-2: #e6f3ec;
-  --color-surface-glass: rgb(255 255 255 / 0.82);
-  --color-border: #d0e5da;
-  --color-border-strong: #a6ceb9;
-  --color-text: #0e291d;
-  --color-text-muted: #4b6a5b;
-  --color-accent: #059669;
-  --color-accent-2: #10b981;
-  --color-accent-contrast: #ffffff;
-  --color-accent-soft: #d1fae5;
-  --color-glow: #10b981;
-  --color-glow-soft: #dcfce7;
-  --color-warn-soft: #fef3c7;
-  --color-danger: #dc2626;
-  --color-warn: #b45309;
-  --color-success: #059669;
-  --color-focus: #10b981;
-  --color-hover: rgb(14 41 29 / 0.045);
-  --fx-rgb: 16 185 129;
-  --spot: rgb(16 185 129 / 0.12);
-  --gradient-accent: linear-gradient(135deg, #047857 0%, #10b981 100%);
-  --gradient-ambient:
-    radial-gradient(60rem 40rem at 100% -10%, rgb(16 185 129 / 0.18), transparent 60%),
-    radial-gradient(50rem 36rem at -10% 110%, rgb(52 211 153 / 0.14), transparent 60%),
-    radial-gradient(40rem 30rem at 50% 0%, rgb(167 243 208 / 0.25), transparent 70%);
-  --stars: none;
-  --stars-size: auto;
-  --shadow-1: 0 1px 2px rgb(14 41 29 / 0.05), 0 2px 6px rgb(14 41 29 / 0.05);
-  --shadow-2: 0 12px 30px -10px rgb(14 41 29 / 0.16), 0 4px 10px -4px rgb(14 41 29 / 0.06);
-  --shadow-glow: 0 8px 22px -6px rgb(16 185 129 / 0.5);
-  --shadow-paper: 0 1px 3px rgb(14 41 29 / 0.06), 0 14px 40px -18px rgb(14 41 29 / 0.16);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --duration: 0ms;
-    --duration-slow: 0ms;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #131a2b;
+  --grid: #1f2a42;
+  --margin: #6d3a46;
+  --card: #1a2338;
+  --cream: #232c44;
+  --ink: #e8ecf6;
+  --head: #b9c8ff;
+  --muted: #a3adc6;
+  --line: #2c3752;
+  --shadow: #05080f;
+  --blue: #3f5cc0;
+  --link: #b9c8ff;
+  --focus: #f59e0b;
+  --warn: #fbbf24;
+  --ok: #86efac;
+  --red: #ff9b9b;
 }

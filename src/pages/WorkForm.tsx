@@ -1,7 +1,7 @@
 import { getDoc } from 'firebase/firestore'
 import { Check, ImagePlus, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { compressCover, Cover } from '../components/Cover'
 import { workDoc } from '../data/refs'
 import { getCover, saveWork, type WorkInput } from '../data/works'
@@ -13,6 +13,7 @@ const splitList = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolea
 export function WorkForm() {
   const { workId } = useParams()
   const navigate = useNavigate()
+  const chat = useSearchParams()[0].get('format') === 'chat' // only read when creating
   const [form, setForm] = useState<WorkInput>(empty)
   const [aliases, setAliases] = useState('')
   const [tags, setTags] = useState('')
@@ -62,8 +63,8 @@ export function WorkForm() {
     if (Object.keys(errs).length) return
     setSaving(true)
     try {
-      const id = await saveWork(workId ?? null, input, cover)
-      navigate(workId ? '/' : `/write/${id}`)
+      const id = await saveWork(workId ?? null, !workId && chat ? { ...input, format: 'chat' } : input, cover)
+      navigate(workId ? '/library' : `/write/${id}`)
     } catch (err) {
       // Form keeps its values; nothing was overwritten on the server.
       setErrors({ form: `Lưu thất bại: ${(err as Error).message}` })
@@ -78,7 +79,7 @@ export function WorkForm() {
   const shownCover = cover === undefined ? currentCover : cover
   return (
     <form className="page work-form" onSubmit={onSubmit} noValidate>
-      <h1>{workId ? 'Sửa thông tin tác phẩm' : 'Tạo tác phẩm'}</h1>
+      <h1>{workId ? 'Sửa thông tin tác phẩm' : chat ? 'Tạo truyện chat' : 'Tạo tác phẩm'}</h1>
       <div className="work-form-grid">
         <div className="cover-col">
           <Cover work={{ id: workId ?? 'new', title: form.title, hasCover: !!shownCover }} src={shownCover} />

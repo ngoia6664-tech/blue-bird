@@ -102,6 +102,14 @@ export function toContent(nodes: JSONContent[]) {
   return { json, text: t, words: countWords(t) }
 }
 
+/** One outline entry per line, list markers removed. A very long line keeps its full text in `detail`. */
+export function outlineItems(text: string): { name: string; detail: string }[] {
+  return text.split('\n')
+    .map((l) => l.replace(/^\s*(?:[-*•+–]|\d+[.)])\s+/, '').trim())
+    .filter(Boolean)
+    .map((l) => (l.length <= 120 ? { name: l, detail: '' } : { name: `${l.slice(0, 80).trimEnd()}…`, detail: l }))
+}
+
 // ---------- Export ----------
 
 export const chapterHeading = (c: { label: string; title: string }) => (c.title ? `${c.label}: ${c.title}` : c.label)

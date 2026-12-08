@@ -3,7 +3,7 @@ import { getDoc, getDocs } from 'firebase/firestore'
 import JSZip from 'jszip'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createBackup, readBackup, restoreBackup } from '../src/backup/backup'
-import { createBibleItem, updateBibleItem } from '../src/data/bible'
+import { createBibleItem, saveFixedField, updateBibleItem } from '../src/data/bible'
 import { createChapter } from '../src/data/chapters'
 import { rewriteChapter } from '../src/data/contents'
 import { bibleCol, chaptersCol, contentDoc, workDoc, worksCol } from '../src/data/refs'
@@ -85,6 +85,22 @@ describe('backup and restore (Firestore emulator)', () => {
     // 'missing' mode skips it.
     const skip = await restoreBackup(file, { mode: 'missing', workIds: [workId], existingIds: new Set([workId]) })
     expect(skip.skipped).toHaveLength(1)
+  })
+
+  it('a copy keeps the fixed ids of outline and style, and the chat format', async () => {
+    const workId = await saveWork(null, { ...input, format: 'chat' }, undefined)
+    await saveFixedField(workId, 'outline', false, 'body', 'Mở đầu tới kết thúc')
+    await saveFixedField(workId, 'style', false, 'pov', 'Ngôi ba')
+    const canon = await createBibleItem(workId, 'canon', 'Lan là con một', 1)
+    const { data } = await createBackup({ includeVersions: false, getDraft: noDrafts })
+    const r = await restoreBackup(await unzip(data), { mode: 'copy', workIds: [workId], existingIds: new Set([workId]) })
+    const copy = r.restored[0].workId
+    const bible = (await getDocs(bibleCol(copy))).docs
+    expect(bible.map((d) => d.id).sort()).toEqual([expect.not.stringMatching(canon), 'outline', 'style'])
+    expect(bible.find((d) => d.id === 'outline')!.data()).toMatchObject({ kind: 'outline', fields: { body: 'Mở đầu tới kết thúc' } })
+    expect(((await getDoc(workDoc(copy))).data() as Work).format).toBe('chat')
+    await deleteWorkForever(copy)
+    expect((await getDocs(bibleCol(copy))).size).toBe(0)
   })
 
   it('includes text that only exists in an unsynced draft on this device', async () => {

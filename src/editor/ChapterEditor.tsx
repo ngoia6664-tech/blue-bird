@@ -18,12 +18,15 @@ import type { Chapter, ChapterContent } from '../types'
 import { extensions, parseJson } from './extensions'
 import { FindBar, type FindSeed } from './FindBar'
 import { FindExtension } from './findPlugin'
+import { ScriptEditor } from './ScriptView'
 
 type SaveState = 'editing' | 'saving-local' | 'saved-local' | 'syncing' | 'synced' | 'error-local' | 'error-sync'
 
 export interface ChapterEditorProps {
   workId: string
   chapter: Chapter
+  /** Chat story: edit the same document as speaker bubbles. */
+  chat?: boolean
   initialJson: string
   initialRev: number
   restoredDraft: boolean
@@ -262,8 +265,8 @@ export function ChapterEditor(p: ChapterEditorProps) {
   return (
     <div className="chapter-editor">
       <div className="editor-head">
-        {!p.focus && <IconBtn label="Danh sách chương" onClick={p.onToggleSidebar}><ListTree size={18} /></IconBtn>}
-        <ChapterTitleFields key={`${chapter.label}|${chapter.title}`} workId={workId} chapter={chapter} />
+        {!p.focus && <IconBtn label={`Danh sách ${p.chat ? 'cảnh' : 'chương'}`} onClick={p.onToggleSidebar}><ListTree size={18} /></IconBtn>}
+        <ChapterTitleFields key={`${chapter.label}|${chapter.title}`} workId={workId} chapter={chapter} chat={p.chat} />
         <span className={`save-state ${shownState.startsWith('error') ? 'error' : shownState}`} role="status" title={syncError ?? undefined}>{stateLabel[shownState]}</span>
         <IconBtn label="Tìm trong chương (Ctrl+F)" onClick={() => openFind('find')}><Search size={18} /></IconBtn>
         <IconBtn label="Xem trước / Chế độ đọc" onClick={preview} className="hide-narrow"><BookOpen size={18} /></IconBtn>
@@ -286,7 +289,7 @@ export function ChapterEditor(p: ChapterEditorProps) {
       </div>
 
       {editor && (
-        <Toolbar editor={editor} onOpenHistory={p.onOpenHistory} onFind={openFind} onGlobal={() => p.onGlobalSearch()} />
+        <Toolbar editor={editor} chat={p.chat} onOpenHistory={p.onOpenHistory} onFind={openFind} onGlobal={() => p.onGlobalSearch()} />
       )}
       {editor && findMode && (
         <FindBar
@@ -315,7 +318,8 @@ export function ChapterEditor(p: ChapterEditorProps) {
       {tooBig && <p className="notice"><TriangleAlert size={16} aria-hidden="true" /> Chương đang gần giới hạn dung lượng một chương. Nên tách thành chương mới.</p>}
 
       <div className="editor-scroll">
-        <EditorContent editor={editor} className="editor-content" />
+        <EditorContent editor={editor} className="editor-content" hidden={p.chat} />
+        {p.chat && editor && <ScriptEditor editor={editor} workId={workId} locked={locked} />}
       </div>
 
       <footer className="editor-foot">
@@ -324,8 +328,8 @@ export function ChapterEditor(p: ChapterEditorProps) {
         <span>~{estimatePages(words)} trang (ước tính)</span>
         <span className="hide-narrow">Sửa: {formatDate(chapter.updatedAt)}</span>
         <span className="spacer" />
-        <ChapterLink workId={workId} chapter={p.prev} label="Chương trước"><ChevronLeft size={18} /></ChapterLink>
-        <ChapterLink workId={workId} chapter={p.next} label="Chương sau"><ChevronRight size={18} /></ChapterLink>
+        <ChapterLink workId={workId} chapter={p.prev} label={p.chat ? 'Cảnh trước' : 'Chương trước'}><ChevronLeft size={18} /></ChapterLink>
+        <ChapterLink workId={workId} chapter={p.next} label={p.chat ? 'Cảnh sau' : 'Chương sau'}><ChevronRight size={18} /></ChapterLink>
       </footer>
     </div>
   )
@@ -344,7 +348,7 @@ function ChapterLink({ workId, chapter, label, children }: { workId: string; cha
   return <Link className="icon-btn" to={`/write/${workId}/${chapter.id}`} aria-label={`${label}: ${chapter.label}`} title={`${label}: ${chapter.label}`}>{children}</Link>
 }
 
-function ChapterTitleFields({ workId, chapter }: { workId: string; chapter: Chapter }) {
+function ChapterTitleFields({ workId, chapter, chat }: { workId: string; chapter: Chapter; chat?: boolean }) {
   const [label, setLabel] = useState(chapter.label)
   const [title, setTitle] = useState(chapter.title)
   const save = (patch: { label?: string; title?: string }) => updateChapter(workId, chapter.id, patch).catch((e) => alert(e.message))
@@ -360,7 +364,7 @@ function ChapterTitleFields({ workId, chapter }: { workId: string; chapter: Chap
       <input
         className="chapter-title-input"
         aria-label="Tiêu đề chương"
-        placeholder="Tiêu đề chương"
+        placeholder={chat ? 'Tiêu đề cảnh' : 'Tiêu đề chương'}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onBlur={() => title !== chapter.title && save({ title: title.trim() })}
@@ -369,7 +373,7 @@ function ChapterTitleFields({ workId, chapter }: { workId: string; chapter: Chap
   )
 }
 
-function Toolbar({ editor, onOpenHistory, onFind, onGlobal }: { editor: Editor; onOpenHistory: () => void; onFind: (m: 'find' | 'replace') => void; onGlobal: () => void }) {
+function Toolbar({ editor, chat, onOpenHistory, onFind, onGlobal }: { editor: Editor; chat?: boolean; onOpenHistory: () => void; onFind: (m: 'find' | 'replace') => void; onGlobal: () => void }) {
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -402,22 +406,24 @@ function Toolbar({ editor, onOpenHistory, onFind, onGlobal }: { editor: Editor; 
   )
   return (
     <div className="toolbar" role="toolbar" aria-label="Công cụ biên tập">
-      <div className="tool-group" role="group" aria-label="Định dạng chữ">
-        {btn('Đậm (Ctrl+B)', <Bold size={18} />, () => c().toggleBold().run(), s.bold)}
-        {btn('Nghiêng (Ctrl+I)', <Italic size={18} />, () => c().toggleItalic().run(), s.italic)}
-        {btn('Gạch chân (Ctrl+U)', <Underline size={18} />, () => c().toggleUnderline().run(), s.underline)}
-      </div>
-      <div className="tool-group" role="group" aria-label="Đoạn văn">
-        {btn('Tiêu đề lớn', <Heading2 size={18} />, () => c().toggleHeading({ level: 2 }).run(), s.h2)}
-        {btn('Tiêu đề nhỏ', <Heading3 size={18} />, () => c().toggleHeading({ level: 3 }).run(), s.h3)}
-        {btn('Trích dẫn', <Quote size={18} />, () => c().toggleBlockquote().run(), s.quote)}
-      </div>
-      <div className="tool-group" role="group" aria-label="Căn lề">
-        {btn('Căn trái (Ctrl+Shift+L)', <AlignLeft size={18} />, () => c().setTextAlign('left').run(), s.align === 'left')}
-        {btn('Căn giữa (Ctrl+Shift+E)', <AlignCenter size={18} />, () => c().setTextAlign('center').run(), s.align === 'center')}
-        {btn('Căn phải (Ctrl+Shift+R)', <AlignRight size={18} />, () => c().setTextAlign('right').run(), s.align === 'right')}
-        {btn('Căn đều hai bên (Ctrl+Shift+J)', <AlignJustify size={18} />, () => c().setTextAlign('justify').run(), s.align === 'justify')}
-      </div>
+      {!chat && (<>
+        <div className="tool-group" role="group" aria-label="Định dạng chữ">
+          {btn('Đậm (Ctrl+B)', <Bold size={18} />, () => c().toggleBold().run(), s.bold)}
+          {btn('Nghiêng (Ctrl+I)', <Italic size={18} />, () => c().toggleItalic().run(), s.italic)}
+          {btn('Gạch chân (Ctrl+U)', <Underline size={18} />, () => c().toggleUnderline().run(), s.underline)}
+        </div>
+        <div className="tool-group" role="group" aria-label="Đoạn văn">
+          {btn('Tiêu đề lớn', <Heading2 size={18} />, () => c().toggleHeading({ level: 2 }).run(), s.h2)}
+          {btn('Tiêu đề nhỏ', <Heading3 size={18} />, () => c().toggleHeading({ level: 3 }).run(), s.h3)}
+          {btn('Trích dẫn', <Quote size={18} />, () => c().toggleBlockquote().run(), s.quote)}
+        </div>
+        <div className="tool-group" role="group" aria-label="Căn lề">
+          {btn('Căn trái (Ctrl+Shift+L)', <AlignLeft size={18} />, () => c().setTextAlign('left').run(), s.align === 'left')}
+          {btn('Căn giữa (Ctrl+Shift+E)', <AlignCenter size={18} />, () => c().setTextAlign('center').run(), s.align === 'center')}
+          {btn('Căn phải (Ctrl+Shift+R)', <AlignRight size={18} />, () => c().setTextAlign('right').run(), s.align === 'right')}
+          {btn('Căn đều hai bên (Ctrl+Shift+J)', <AlignJustify size={18} />, () => c().setTextAlign('justify').run(), s.align === 'justify')}
+        </div>
+      </>)}
       <div className="tool-group" role="group" aria-label="Hoàn tác">
         {btn('Hoàn tác (Ctrl+Z)', <Undo2 size={18} />, () => c().undo().run(), undefined, !s.canUndo || !s.editable)}
         {btn('Làm lại (Ctrl+Shift+Z)', <Redo2 size={18} />, () => c().redo().run(), undefined, !s.canRedo || !s.editable)}

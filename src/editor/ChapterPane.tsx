@@ -5,7 +5,7 @@ import { contentDoc } from '../data/refs'
 import { addVersion } from '../data/versions'
 import { countWords, formatDate, formatNumber } from '../format'
 import { decideOnOpen, type Draft } from '../sync/drafts'
-import { discardDraft, getDraft, keepDraftOver, recoverEmergency } from '../sync/engine'
+import { discardDraft, getDraft, keepDraftOver, markSynced, recoverEmergency } from '../sync/engine'
 import type { ChapterContent } from '../types'
 import { ChapterEditor, type ChapterEditorProps } from './ChapterEditor'
 
@@ -39,7 +39,9 @@ export function ChapterPane(props: PaneProps) {
         throw new Error('Chưa tải được nội dung chương: đang ngoại tuyến và chương chưa từng mở trên máy này.')
       }
       const serverRev = server?.rev ?? 0
-      switch (decideOnOpen(draft, serverRev)) {
+      const decision = decideOnOpen(draft, serverRev, server?.json)
+      if (decision === 'server' && draft && !draft.synced) await markSynced(draft, serverRev)
+      switch (decision) {
         case 'conflict':
           return { state: 'conflict', mine: draft!, theirs: server }
         case 'draft':

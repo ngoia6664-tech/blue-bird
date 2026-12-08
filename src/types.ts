@@ -7,6 +7,8 @@ export type VersionKind = 'auto' | 'manual' | 'pre-replace' | 'pre-restore' | 'p
 export interface Work {
   id: string
   title: string
+  /** 'chat' = acting-script story (chapters are scenes); absent = novel. */
+  format?: 'chat'
   aliases: string[]
   genre: string
   tags: string[]
@@ -79,9 +81,9 @@ export const VERSION_KIND_LABEL: Record<VersionKind, string> = {
   canon: 'Bản chính thức',
 }
 
-export type BibleKind = 'character' | 'event' | 'place' | 'note' | 'thread' | 'style'
+export type BibleKind = 'character' | 'event' | 'place' | 'note' | 'thread' | 'canon' | 'style' | 'outline'
 
-/** One Story Bible entry: works/{workId}/bible/{id}. Style rules are the single entry with id "style". */
+/** One Story Bible entry: works/{workId}/bible/{id}. Style rules and the story outline are single entries with ids "style" and "outline". */
 export interface BibleItem {
   id: string
   kind: BibleKind

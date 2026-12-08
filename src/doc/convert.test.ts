@@ -1,6 +1,6 @@
 import { Packer } from 'docx'
 import { describe, expect, it } from 'vitest'
-import { jsonToMd, jsonToTxt, mdInline, mdToNodes, parseChapterHeading, safeName, splitChapters, toContent, txtToNodes } from './convert'
+import { jsonToMd, jsonToTxt, mdInline, mdToNodes, parseChapterHeading, safeName, splitChapters, toContent, txtToNodes, outlineItems } from './convert'
 import { buildDocx } from './docx'
 
 describe('import', () => {
@@ -81,5 +81,15 @@ describe('export', () => {
     expect(html).toContain('<strong>sáng</strong>')
     expect(html).toContain('<em>gió </em>')
     expect(html).toContain('Lời thoại')
+  })
+})
+
+describe('outlineItems', () => {
+  it('makes one entry per line, without list markers, and keeps all of a long line', () => {
+    const long = 'x'.repeat(200)
+    expect(outlineItems(`- Gặp lại\n\n2) Lá thư\n• Mất điện\n-5 độ\n${long}`)).toEqual([
+      { name: 'Gặp lại', detail: '' }, { name: 'Lá thư', detail: '' }, { name: 'Mất điện', detail: '' },
+      { name: '-5 độ', detail: '' }, { name: `${'x'.repeat(80)}…`, detail: long },
+    ])
   })
 })

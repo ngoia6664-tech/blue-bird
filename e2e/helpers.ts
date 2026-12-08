@@ -5,17 +5,20 @@ export const OWNER = 'ngoia6664@gmail.com'
 export async function signIn(page: Page, email = OWNER) {
   await page.goto('/')
   await page.waitForFunction(() => '__signInForTest' in window)
-  // The auth emulator can refuse the very first connection right after start-up; retry that only.
+  // Playwright starts once Firestore answers, which can be before the auth emulator listens; retry that only.
   for (let i = 0; ; i++) {
     try {
       await page.evaluate((e) => (window as unknown as { __signInForTest: (e: string) => Promise<unknown> }).__signInForTest(e), email)
       break
     } catch (e) {
-      if (i >= 4 || !String(e).includes('network-request-failed')) throw e
+      if (i >= 30 || !String(e).includes('network-request-failed')) throw e
       await page.waitForTimeout(1000)
     }
   }
-  if (email === OWNER) await expect(page.getByRole('heading', { name: 'Hôm nay viết gì nào?' })).toBeVisible()
+  if (email !== OWNER) return
+  await expect(page.getByRole('heading', { name: 'Sổ tay truyện của bạn' })).toBeVisible()
+  await page.getByRole('link', { name: 'Thư viện', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Tất cả tác phẩm' })).toBeVisible()
 }
 
 /** A second "device": separate browser context = separate IndexedDB and Firestore cache. */

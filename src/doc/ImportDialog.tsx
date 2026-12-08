@@ -21,7 +21,7 @@ interface Parsed {
   warnings: string[]
 }
 
-async function parseFile(file: File): Promise<Parsed> {
+export async function parseFile(file: File): Promise<Parsed> {
   const ext = file.name.toLowerCase().split('.').pop()
   const warnings: string[] = []
   let nodes: JSONContent[]
@@ -47,6 +47,7 @@ interface Props {
   /** 'work': create a new work (Library). 'chapter': add to / replace in the open work (Writer). */
   mode: 'work' | 'chapter'
   workId?: string
+  format?: 'chat'
   chapters?: Chapter[]
   current?: Chapter
   editor?: Editor | null
@@ -77,7 +78,7 @@ export function ImportDialog(p: Props) {
       setParts((r.split ?? []).map((c) => ({ ...c, include: true })))
       setUseSplit(!!r.split)
       setWorkTitle(r.fileName)
-      setSingleLabel(`Chương ${(p.chapters?.length ?? 0) + 1}`)
+      setSingleLabel(`${p.format === 'chat' ? 'Cảnh' : 'Chương'} ${(p.chapters?.length ?? 0) + 1}`)
       setSingleTitle(r.fileName)
     } catch (e) {
       setError(`Không đọc được file: ${(e as Error).message}`)
@@ -109,7 +110,7 @@ export function ImportDialog(p: Props) {
         return p.onDone(p.workId!, p.current.id)
       }
       const workId = p.mode === 'work'
-        ? await saveWork(null, { title: workTitle.trim() || parsed.fileName, aliases: [], genre: '', tags: [], status: 'writing', description: '', privateNote: '' }, undefined)
+        ? await saveWork(null, { title: workTitle.trim() || parsed.fileName, aliases: [], genre: '', tags: [], status: 'writing', description: '', privateNote: '', ...(p.format && { format: p.format }) }, undefined)
         : p.workId!
       const base = p.chapters?.length ? p.chapters[p.chapters.length - 1].order : 0
       let first: string | undefined

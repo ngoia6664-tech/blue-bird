@@ -1,24 +1,34 @@
-import { BookMarked, BookOpen, ChevronLeft, Feather, LogIn, LogOut, Moon, PenLine, RefreshCw, Settings as SettingsIcon, Sun } from 'lucide-react'
-import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { LogIn, LogOut, Moon, RefreshCw, Sun } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { signInWithGoogle, signOutUser, useAuth } from '../auth/AuthProvider'
 import { APP_NAME } from '../config'
 import { useSyncStatus } from '../sync/engine'
-import { useEffect, useState } from 'react'
 import { useTheme } from '../theme'
 
 export const lastWorkKey = 'novel-studio-last-work'
-const navCollapsedKey = 'novel-studio-nav-collapsed'
+const today = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })
+
+/** Handwritten heading with the orange stroke under it. */
+function Title({ as: Tag, children }: { as: 'h1' | 'p'; children: ReactNode }) {
+  return (
+    <Tag className="title">
+      {children}
+      <svg viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path d="M3 6 Q80 1 150 5 T297 4" /></svg>
+    </Tag>
+  )
+}
 
 export function AppLayout() {
   const auth = useAuth()
-  const [navCollapsed, setNavCollapsed] = useState(() => localStorage.getItem(navCollapsedKey) === '1')
-  useLocation() // re-render on navigation so the Viết / Sổ tay links follow the last opened work
+  const { pathname } = useLocation()
+
   if (auth.status === 'loading') return <div className="center-screen">Đang tải…</div>
   if (auth.status === 'signedOut') return <LoginScreen />
   if (auth.status === 'denied') {
     return (
       <div className="center-screen">
-        <div className="card narrow">
+        <div className="card narrow taped-top">
           <h1>Không có quyền truy cập</h1>
           <p>
             Tài khoản <b>{auth.user.email}</b> không nằm trong danh sách được phép dùng {APP_NAME}.
@@ -29,38 +39,26 @@ export function AppLayout() {
     )
   }
   const lastWork = localStorage.getItem(lastWorkKey)
-  const toggleNav = () => {
-    const next = !navCollapsed
-    setNavCollapsed(next)
-    localStorage.setItem(navCollapsedKey, next ? '1' : '0')
-  }
+  // Writing and reading screens get a one-line header: the page matters more than the title.
+  const compact = /^\/(write|read|bible)(\/|$)/.test(pathname)
   return (
     <div className="app">
-      <header className="topbar">
-        <NavLink to="/" className="brand">
-          <span className="logo" aria-hidden="true"><Feather size={18} /></span>
-          <span className="brand-name">{APP_NAME}</span>
-        </NavLink>
-        <nav className={`tabs ${navCollapsed ? 'collapsed' : ''}`} aria-label="Điều hướng chính">
-          <NavLink to="/" end title="Thư viện"><BookOpen size={18} /><span>Thư viện</span></NavLink>
-          <NavLink to={lastWork ? `/write/${lastWork}` : '/write'} title="Viết"><PenLine size={18} /><span>Viết</span></NavLink>
-          <NavLink to={lastWork ? `/bible/${lastWork}` : '/bible'} title="Sổ tay truyện"><BookMarked size={18} /><span>Sổ tay truyện</span></NavLink>
-          <NavLink to="/settings" title="Cài đặt"><SettingsIcon size={18} /><span>Cài đặt</span></NavLink>
-          <button
-            type="button"
-            className="nav-collapse-btn"
-            onClick={toggleNav}
-            aria-label={navCollapsed ? 'Mở rộng điều hướng' : 'Thu gọn điều hướng'}
-            title={navCollapsed ? 'Mở rộng điều hướng' : 'Thu gọn điều hướng'}
-          >
-            <ChevronLeft size={14} />
-          </button>
+      <header className={`topbar ${compact ? 'compact' : ''}`}>
+        <div className="brand">
+          <p className="dateline small muted">
+            <span className="today">{today.format(new Date())} · </span>
+            <SyncBadge />
+          </p>
+          <Title as={pathname === '/' ? 'h1' : 'p'}><Link to="/">Sổ tay truyện của bạn</Link></Title>
+        </div>
+        <nav className="tabs" aria-label="Điều hướng chính">
+          <NavLink className="btn" to="/" end>Tổng quan</NavLink>
+          <NavLink className="btn" to="/library">Thư viện</NavLink>
+          <NavLink className="btn" to={lastWork ? `/write/${lastWork}` : '/write'}>Viết</NavLink>
+          <NavLink className="btn" to={lastWork ? `/bible/${lastWork}` : '/bible'} aria-label="Sổ tay truyện" title="Sổ tay truyện">Sổ tay</NavLink>
+          <NavLink className="btn" to="/settings">Cài đặt</NavLink>
+          <ThemeButton />
         </nav>
-        <SyncBadge />
-        <ThemeButton />
-        <NavLink to="/settings" className="avatar" aria-label="Tài khoản">
-          {auth.user.photoURL ? <img src={auth.user.photoURL} alt="" referrerPolicy="no-referrer" /> : (auth.user.email ?? '?')[0]}
-        </NavLink>
       </header>
       <UpdateBar />
       <main className="main">
@@ -94,7 +92,7 @@ function ThemeButton() {
   const [theme, toggle] = useTheme()
   const label = theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'
   return (
-    <button className="icon-btn theme-btn" onClick={toggle} aria-label={label} title={label}>
+    <button className="btn theme-btn" onClick={toggle} aria-label={label} title={label}>
       {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
     </button>
   )
@@ -122,9 +120,8 @@ function LoginScreen() {
   const [busy, setBusy] = useState(false)
   return (
     <div className="center-screen">
-      <div className="card narrow login">
-        <span className="logo big" aria-hidden="true"><Feather size={28} /></span>
-        <h1>{APP_NAME}</h1>
+      <div className="card narrow login taped-top">
+        <Title as="h1">{APP_NAME}</Title>
         <p className="muted">Không gian viết truyện riêng của bạn.</p>
         <button
           className="btn primary"

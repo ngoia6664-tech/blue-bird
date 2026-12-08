@@ -5,7 +5,7 @@
 Công nghệ: React + Vite + TypeScript, Firebase (Authentication, Cloud Firestore, Hosting), Tiptap (editor).
 Firebase dùng gói **Spark (miễn phí)**, không cần thẻ thanh toán.
 
-Tính năng chính: tìm/thay trong chương (Ctrl+F, Ctrl+H) và toàn tác phẩm, nhập/xuất TXT·MD·DOCX, sao lưu/khôi phục ZIP, Sổ tay truyện (nhân vật, dòng thời gian, địa điểm, quy tắc văn phong…), chế độ đọc, chế độ tập trung, bản chính thức, PWA.
+Tính năng chính: tìm/thay trong chương (Ctrl+F, Ctrl+H) và toàn tác phẩm, nhập/xuất TXT·MD·DOCX, sao lưu/khôi phục ZIP, Sổ tay truyện (nhân vật, quan hệ, đề cương cốt truyện, quy tắc văn phong), truyện chat dạng kịch bản, chế độ đọc, chế độ tập trung, bản chính thức, PWA.
 
 Tài liệu:
 

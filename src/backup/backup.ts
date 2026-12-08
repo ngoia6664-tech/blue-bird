@@ -151,7 +151,7 @@ async function restoreWork(zip: JSZip, oldId: string, newIds: boolean, exists: b
   const workId = newIds ? doc(worksCol()).id : oldId
   const fresh = (col: () => DocumentReference, old: string) => (newIds ? col().id : old)
   const chapterIds = new Map(chapters.map((c) => [c.id, fresh(() => doc(chaptersCol(workId)), c.id)]))
-  const bibleIds = new Map(bible.map((b) => [b.id, b.id === 'style' ? 'style' : fresh(() => doc(bibleCol(workId)), b.id)]))
+  const bibleIds = new Map(bible.map((b) => [b.id, b.id === 'style' || b.id === 'outline' ? b.id : fresh(() => doc(bibleCol(workId)), b.id)]))
   const mapIds = (ids: string[] = [], m: Map<string, string>) => ids.map((x) => m.get(x)).filter((x): x is string => !!x)
 
   const w = new Writer(written)
